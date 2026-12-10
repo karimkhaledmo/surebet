@@ -11,7 +11,11 @@ export function biggestArb(arbGroups: ArbGroup[]) {
   );
 }
 
+/**
+ * Arb margin (%) of the group. Profits are expressed in each bookie's
+ * own currency, so summing them would mix units; the margin does not.
+ */
 function arbPotential(arbGroup: ArbGroup) {
   // prettier-ignore
-  return arbGroup.reduce((prev, curr) => prev + (+curr.profit), 0);
+  return 100 - arbGroup.reduce((prev, curr) => prev + (100 / curr.bet.odds), 0);
 }

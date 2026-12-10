@@ -17,11 +17,6 @@ import { arbLogger } from '@utils';
 import { combineLatest, from, interval, Observable } from 'rxjs';
 import { exhaustMap, filter, map, skip, tap } from 'rxjs/operators';
 import { EventAccomulatorArber } from '../base/accomulator.arber';
-import { orderedPlace } from '../../algorithms/helpers/ordered-place';
-
-let readline = require('readline');
-readline.emitKeypressEvents(process.stdin);
-
 
 const bannedIntersection = [BookieName.Betfair, BookieName.BetInAsia];
 const rule = (events: BookieEvent[]) => {
@@ -89,10 +84,7 @@ export class H2HArber extends EventAccomulatorArber {
     //   );
     //   this.selection(true).subscribe();
     // }
-    this.place().subscribe(async (a) => {
-      const result = await a;
-      console.log(result);
-    });
+    this.place().subscribe((result) => console.log(result));
   }
 
   /**
@@ -189,7 +181,7 @@ export class H2HArber extends EventAccomulatorArber {
         if (anyInvalid) {
           // If any of the postulation is invalid, clean both betslips
           await Promise.all(results.map((r) => r.arb.bet.clean()));
-          this.resetStatus();
+          this.resetStatus(results.map((r) => r.arb.bookie));
           this.resume();
         }
       }),
@@ -212,7 +204,7 @@ export class H2HArber extends EventAccomulatorArber {
    */
   private place() {
     const place = this.postulate().pipe(
-      map((results) => {
+      exhaustMap((results) => {
         return Promise.all(
           results.map(({ arb }) =>
             arb.bet.place().then((placed) => {
@@ -287,10 +279,9 @@ export class H2HArber extends EventAccomulatorArber {
    */
   private hasBannedMatch(group: [BookieBet, BookieBet]) {
     const hasBannedMatch = group.some((bb) => {
-      return this.banned.includes({
-        bookie: bb.bookie.name,
-        bet: bb.bet.title,
-      });
+      return this.banned.some(
+        (ban) => ban.bookie === bb.bookie.name && ban.bet === bb.bet.title,
+      );
     });
 
     return !hasBannedMatch;

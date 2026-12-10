@@ -27,6 +27,9 @@ export function calcArb(
     };
   } = defaultOptions,
 ) {
+  // Work on a copy: callers share the same investment across many groups
+  invest = { ...invest };
+
   const returnPercent =
     1 / group.reduce((prev, curr) => prev + 1 / curr.bet.odds, 0);
 

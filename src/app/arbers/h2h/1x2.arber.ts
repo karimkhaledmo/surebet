@@ -160,7 +160,7 @@ export class _1X2Arber extends EventAccomulatorArber {
         if (anyInvalid) {
           // If any of the postulation is invalid, clean both betslips
           await Promise.all(results.map((r) => r.arb.bet.clean()));
-          this.resetStatus();
+          this.resetStatus(results.map((r) => r.arb.bookie));
           this.resume();
         }
       }),
@@ -237,10 +237,9 @@ export class _1X2Arber extends EventAccomulatorArber {
    */
   private hasBannedMatch(group: [BookieBet, BookieBet, BookieBet]) {
     const hasBannedMatch = group.some((bb) => {
-      return this.banned.includes({
-        bookie: bb.bookie.name,
-        bet: bb.bet.title,
-      });
+      return this.banned.some(
+        (ban) => ban.bookie === bb.bookie.name && ban.bet === bb.bet.title,
+      );
     });
 
     return !hasBannedMatch;
